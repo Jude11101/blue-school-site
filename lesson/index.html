@@ -498,7 +498,8 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--blue);font-weight:600;
  .drawer-btn{display:inline-flex;flex:none;padding:8px 12px;font-size:13px}
  .phead{padding:14px;flex-direction:column;align-items:stretch;gap:10px}
  .phead-right{justify-content:space-between}
- .tpos{margin:0 14px -26px auto;transform:translateY(12px)}
+ .tpos{position:static;margin:0 14px 6px auto;transform:none}
+ .scard .stamp{right:-6px;top:-10px;width:30px;height:30px;font-size:16px}
  .task{padding:16px 14px 18px}
  .tdo{margin-left:0}
  .pics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -532,7 +533,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--blue);font-weight:600;
    - DOM is built once per page; actions patch only changed nodes.
    ===================================================================== */
 ;(function(){
-const DEV_TOGGLE = true // Включён на время тестирования; перед запуском школы поставить false
+const DEV_TOGGLE = false // Включён на время тестирования; перед запуском школы поставить false
 
 /* ---------- единый объект настроек звука (громкости и длительности) ---------- */
 const SOUND_CFG = {
