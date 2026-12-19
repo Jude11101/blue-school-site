@@ -626,7 +626,7 @@ function gram(str) {
 function setGram(el, str) { el.textContent = ''; el.append(gram(str)); return el }
 
 /* ---------- i18n (local, not synced) ---------- */
-let lang = 0
+let lang = Q.get('lang') === 'ua' ? 1 : 0 // ?lang=ua открывает украинский интерфейс
 const i18nNodes = new Set()
 const L = x => x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x[lang] : (lang ? x.ua : x.ru)
 const tr = k => UI[k] ? UI[k][lang] : k
