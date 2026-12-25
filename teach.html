@@ -15,6 +15,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.webp">
+<script>
+// зимове оформлення: з 1 грудня до 14 січня, далі вимикається саме
+(d => { if (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14)) document.documentElement.classList.add('winter'); })(new Date());
+</script>
 <style>
 @font-face{font-family:'Onest';font-weight:400;font-display:swap;src:url(assets/onest-400.woff2) format('woff2')}
 @font-face{font-family:'Onest';font-weight:500;font-display:swap;src:url(assets/onest-500.woff2) format('woff2')}
@@ -130,7 +134,14 @@ footer span{font-size:14px;color:#51637f}
  .steps b{margin:0;grid-row:1/3}
  footer{margin-top:60px!important}footer .brand{width:100%}
 }
-@media(max-width:374px){.say{right:52%;top:-9%}}:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media(max-width:374px){.say{right:52%;top:-9%}}
+#garland{position:absolute;top:0;left:0;width:100%;height:48px;overflow:hidden;pointer-events:none}
+#garland path{fill:none;stroke:#b9c4d6;stroke-width:1.4}
+#garland g{animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.42}}
+.winter .top{margin-top:44px}
+@media(max-width:760px){.winter .top{margin-top:36px}#garland{height:40px}}
+@media(prefers-reduced-motion:reduce){#garland g{animation:none}html{scroll-behavior:auto}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -258,6 +269,58 @@ const form = encodeURIComponent(`Добрий день! Пишу щодо вак
 Вільних годин на тиждень: `);
 document.querySelectorAll('[data-tg]').forEach(a => a.href += '?text=' + form);
 document.querySelectorAll('[data-mail]').forEach(a => a.href += '&body=' + form);
+
+// гірлянда
+if (document.documentElement.classList.contains('winter')) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.id = 'garland'; svg.setAttribute('aria-hidden', 'true'); document.body.prepend(svg);
+  let was = 0;
+  const hang = () => {
+    const W = document.documentElement.clientWidth; if (W === was) return; was = W;
+    const small = W <= 760, n = Math.max(2, Math.round(W / (small ? 130 : 190))), step = W / n, dip = small ? 38 : 50, dots = small ? 3 : 4;
+    let line = '', lamps = '';
+    for (let i = 0; i < n; i++) {
+      const x = i * step; line += `M${x} -2Q${x + step / 2} ${dip} ${x + step} -2`;
+      for (let k = 0; k < dots; k++) {
+        const q = (k + .5) / dots, cx = (x + step * q).toFixed(1), cy = (2 * q * (1 - q) * dip - 2 + 4).toFixed(1), c = (i * dots + k) % 3 === 1 ? '#ff9f2e' : '#ffc342';
+        lamps += `<g style="animation-delay:-${((i * dots + k) * 1.37 % 3.2).toFixed(2)}s"><circle cx="${cx}" cy="${cy}" r="11" fill="${c}" opacity=".16"/><circle cx="${cx}" cy="${cy}" r="7" fill="${c}" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="3.6" fill="${c}"/></g>`;
+      }
+    }
+    svg.innerHTML = `<path d="${line}"/>${lamps}`;
+  };
+  hang(); addEventListener('resize', hang);
+}
+
+// сніг
+(() => {
+  if (!document.documentElement.classList.contains('winter') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.prepend(cv);
+  let W, H, flakes = [], last = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const flake = y => { const star = Math.random() < .22, r = star ? rnd(5, 8) : rnd(1.3, 3.4); return { star, r, x: rnd(0, W), y, v: star ? rnd(24, 38) : 14 + r * 11, sway: rnd(8, 24), t: rnd(0, 6.3), turn: rnd(-.5, .5), a: rnd(.45, .9) }; };
+  const size = () => {
+    const k = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+    if (w === W && h === H) return;
+    const fresh = w !== W; W = w; H = h; cv.width = w * k; cv.height = h * k; c.setTransform(k, 0, 0, k, 0, 0);
+    if (fresh) flakes = Array.from({ length: Math.round(Math.min(80, 16 + w / 22)) }, () => flake(rnd(0, h)));
+  };
+  const draw = ms => {
+    const dt = Math.min((ms - last) / 1000, .05); last = ms;
+    c.clearRect(0, 0, W, H); c.fillStyle = c.strokeStyle = '#9dbce4'; c.lineWidth = 1.3; c.lineCap = 'round';
+    for (const f of flakes) {
+      f.t += dt; f.y += f.v * dt; if (f.y > H + 10) Object.assign(f, flake(-10));
+      const x = f.x + Math.sin(f.t * .8) * f.sway; c.globalAlpha = f.a; c.beginPath();
+      if (f.star) for (let i = 0; i < 3; i++) { const q = f.t * f.turn + i * Math.PI / 3, p = Math.cos(q) * f.r, s = Math.sin(q) * f.r; c.moveTo(x - p, f.y - s); c.lineTo(x + p, f.y + s); }
+      else c.arc(x, f.y, f.r, 0, 6.3);
+      f.star ? c.stroke() : c.fill();
+    }
+    requestAnimationFrame(draw);
+  };
+  size(); addEventListener('resize', size); requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
